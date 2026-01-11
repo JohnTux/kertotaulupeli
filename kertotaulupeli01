@@ -1,0 +1,44 @@
+import random
+
+def kysy_lasku():
+    a = random.randint(2, 9)
+    b = random.randint(1, 10)
+    oikea = a * b
+
+    try:
+        vastaus = input(f"{a} x {b} = ")
+        if vastaus.lower() in ["q", "quit", "exit"]:
+            return None, None
+        vastaus = int(vastaus)
+    except ValueError:
+        return False, oikea
+
+    return vastaus == oikea, oikea
+
+
+def peli():
+    print("🎯 Kertotaulupeli (2–9)")
+    print("Kirjoita 'q' lopettaaksesi.\n")
+
+    kierrokset = 10
+    pisteet = 0
+
+    for i in range(1, kierrokset + 1):
+        print(f"Kierros {i}/{kierrokset}")
+        tulos, oikea = kysy_lasku()
+
+        if tulos is None:
+            break
+
+        if tulos:
+            print("✅ Oikein!\n")
+            pisteet += 1
+        else:
+            print(f"❌ Väärin. Oikea vastaus on {oikea}\n")
+
+    print("🏁 Peli päättyi")
+    print(f"Pisteet: {pisteet}/{kierrokset}")
+
+
+if __name__ == "__main__":
+    peli()

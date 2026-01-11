@@ -1,0 +1,121 @@
+import random
+import json
+import os
+
+LEADERBOARD_FILE = "leaderboard.json"
+
+
+def lataa_leaderboard():
+    if os.path.exists(LEADERBOARD_FILE):
+        with open(LEADERBOARD_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return []
+
+
+def tallenna_leaderboard(leaderboard):
+    with open(LEADERBOARD_FILE, "w", encoding="utf-8") as f:
+        json.dump(leaderboard[:10], f, ensure_ascii=False, indent=2)
+
+
+def paivita_leaderboard(nimi, pisteet):
+    leaderboard = lataa_leaderboard()
+    leaderboard.append({"nimi": nimi, "pisteet": pisteet})
+    leaderboard.sort(key=lambda x: x["pisteet"], reverse=True)
+    tallenna_leaderboard(leaderboard)
+    return leaderboard[:10]
+
+
+def nayta_leaderboard():
+    leaderboard = lataa_leaderboard()
+    if not leaderboard:
+        print("\n🏆 Ei vielä ennätyksiä.\n")
+        return
+
+    print("\n🏆 LEADERBOARD (Top 10)")
+    for i, entry in enumerate(leaderboard, start=1):
+        print(f"{i}. {entry['nimi']} – {entry['pisteet']} pistettä")
+    print()
+
+
+def kysy_lasku(taulut):
+    a = random.choice(taulut)
+    b = random.randint(1, 10)
+    oikea = a * b
+
+    try:
+        vastaus = int(input(f"{a} × {b} = "))
+    except ValueError:
+        return False
+
+    return vastaus == oikea
+
+
+def pelaa_taso(taso, taulut):
+    print(f"\n⭐ TASO {taso}")
+    print(f"Kertotaulut: {', '.join(map(str, taulut))}")
+    print("7 kysymystä – saat jatkaa, jos 5 oikein\n")
+
+    oikein = 0
+    virheet = 0
+
+    for _ in range(7):
+        if kysy_lasku(taulut):
+            print("✅ Oikein!\n")
+            oikein += 1
+        else:
+            print("❌ Väärin\n")
+            virheet += 1
+            if virheet > 2:
+                break
+
+    return oikein, virheet
+
+
+def peli():
+    print("🎯 KERTOTAULU ROGUELIKE")
+    print("Opitaan kertotaulut pelin kautta!\n")
+
+    nimi = input("Pelaajan nimi: ").strip()
+    if not nimi:
+        nimi = "Pelaaja"
+
+    kaytettavat_taulut = [2]
+    kaikki_taulut = [2, 3, 4, 5, 6, 7, 8, 9]
+
+    taso = 1
+    pisteet = 0
+
+    while True:
+        oikein, virheet = pelaa_taso(taso, kaytettavat_taulut)
+        pisteet += oikein
+
+        if virheet > 2:
+            print("💀 Liikaa virheitä. Peli päättyi.")
+            break
+
+        print(f"👍 Taso suoritettu: {oikein}/7 oikein")
+
+        if oikein == 7:
+            print("🎁 TÄYDELLINEN TASO! Olet kertotaulumestari! 🌟")
+
+        if oikein < 5:
+            print("💀 Ei tarpeeksi oikeita. Peli päättyi.")
+            break
+
+        # Lisää uusi kertotaulu
+        if len(kaytettavat_taulut) < len(kaikki_taulut):
+            uusi = kaikki_taulut[len(kaytettavat_taulut)]
+            kaytettavat_taulut.append(uusi)
+            print(f"🔓 UUSI KERTOTAULU AVATTU: {uusi}")
+
+        taso += 1
+
+    print(f"\n🏁 Peli ohi, {nimi}!")
+    print(f"⭐ Pisteet: {pisteet}")
+
+    top10 = paivita_leaderboard(nimi, pisteet)
+    nayta_leaderboard()
+
+
+if __name__ == "__main__":
+    peli()

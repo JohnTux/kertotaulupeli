@@ -1,0 +1,77 @@
+import random
+
+def valitse_kertotaulut():
+    while True:
+        valinta = input(
+            "Mitä kertotauluja harjoitellaan? (2–9, erottele välilyönnillä)\n"
+            "Esim: 2 3\n> "
+        )
+
+        try:
+            taulut = [int(x) for x in valinta.split() if 2 <= int(x) <= 9]
+            if taulut:
+                return taulut
+        except ValueError:
+            pass
+
+        print("❗ Kirjoita numerot välilyönneillä, esim: 2 3\n")
+
+
+def kysy_lasku(taulut):
+    a = random.choice(taulut)
+    b = random.randint(1, 10)
+    oikea = a * b
+
+    try:
+        vastaus = int(input(f"{a} × {b} = "))
+    except ValueError:
+        return False, oikea
+
+    return vastaus == oikea, oikea
+
+
+def pelaa_taso(taso, taulut):
+    print(f"\n⭐ TASO {taso}")
+    print(f"Harjoitellaan kertotauluja: {', '.join(map(str, taulut))}\n")
+
+    kysymyksia = 5
+    oikein = 0
+
+    for _ in range(kysymyksia):
+        tulos, oikea = kysy_lasku(taulut)
+        if tulos:
+            print("✅ Hienoa!\n")
+            oikein += 1
+        else:
+            print(f"❌ Ei ihan. Oikea vastaus on {oikea}\n")
+
+    return oikein, kysymyksia
+
+
+def peli():
+    print("🎯 KERTOTAULUPELI")
+    print("Harjoitellaan kertolaskuja! 😊\n")
+
+    taulut = valitse_kertotaulut()
+    taso = 1
+
+    while True:
+        oikein, yhteensa = pelaa_taso(taso, taulut)
+
+        print(f"👍 Sait {oikein}/{yhteensa} oikein!")
+
+        if oikein >= 4:
+            print("🎉 Mahtavaa! Tämä taso meni hienosti!")
+        else:
+            print("💪 Hyvä yritys! Harjoitus tekee mestarin ja mestarit harjoittelee aina!")
+
+        jatka = input("\nPelataanko seuraava taso? (k/e): ").lower()
+        if jatka != "k":
+            print("\n👋 Kiitos pelaamisesta!")
+            break
+
+        taso += 1
+
+
+if __name__ == "__main__":
+    peli()
